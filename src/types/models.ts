@@ -1,10 +1,11 @@
-export type User = "joaquin" | "tomas";
+export type User = "joaquin" | "tomas" | "luciana";
 
 export interface Habit {
   id: string;
   name: string;
   emoji: string;
   guide?: string;
+  assignedUsers?: User[];
 }
 
 export interface WeeklyGoal {

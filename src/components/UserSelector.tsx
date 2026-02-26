@@ -5,6 +5,7 @@ import type { User } from "../types/models";
 const users = [
   { id: "joaquin", name: "Joaquín", emoji: "🦊" },
   { id: "tomas", name: "Tomás", emoji: "🐻" },
+  { id: "luciana", name: "Luciana", emoji: "🦋" },
 ] satisfies Array<{ id: User; name: string; emoji: string }>;
 
 export const UserSelector: React.FC = () => {
@@ -16,7 +17,7 @@ export const UserSelector: React.FC = () => {
         Aventura de Habitos ✨
       </h2>
       <p className="text-sm text-slate-600 dark:text-slate-300">Elegí tu perfil</p>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-3 gap-3">
         {users.map((u) => (
           <button
             key={u.id}

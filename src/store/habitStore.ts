@@ -68,6 +68,7 @@ const createEmptyWeek = (): WeekState => ({
   users: {
     joaquin: { days: {}, weekPoints: 0 },
     tomas: { days: {}, weekPoints: 0 },
+    luciana: { days: {}, weekPoints: 0 },
   },
   winner: null,
 });
@@ -184,7 +185,9 @@ export const useHabitStore = create<HabitStore>((set, get) => {
           day.habits[habitId] = true;
         }
 
-        const totalHabits = state.habits.length;
+        const totalHabits = state.habits.filter(
+          (h) => !h.assignedUsers?.length || h.assignedUsers.includes(user),
+        ).length;
         const completed = Object.values(day.habits).filter(Boolean).length;
         day.points = completed;
         day.bonus = completed === totalHabits ? 2 : 0;
@@ -272,19 +275,25 @@ export const useHabitStore = create<HabitStore>((set, get) => {
           const users: WeekState["users"] = {
             joaquin: { days: {}, weekPoints: 0 },
             tomas: { days: {}, weekPoints: 0 },
+            luciana: { days: {}, weekPoints: 0 },
           };
 
-          (["joaquin", "tomas"] as const).forEach((userId) => {
+          (["joaquin", "tomas", "luciana"] as const).forEach((userId) => {
             const sourceUserWeek = week.users[userId];
+            const userHabitCount = nextHabits.filter(
+              (h) => !h.assignedUsers?.length || h.assignedUsers.includes(userId),
+            ).length;
             const updatedDays = Object.fromEntries(
               Object.entries(sourceUserWeek.days).map(([dayKey, day]) => {
                 const filteredHabits = Object.fromEntries(
-                  Object.entries(day.habits).filter(
-                    ([habitId, isDone]) => allowedHabitIds.has(habitId) && isDone,
-                  ),
+                  Object.entries(day.habits).filter(([habitId, isDone]) => {
+                    if (!allowedHabitIds.has(habitId) || !isDone) return false;
+                    const habit = nextHabits.find((h) => h.id === habitId);
+                    return habit && (!habit.assignedUsers?.length || habit.assignedUsers.includes(userId));
+                  }),
                 );
                 const completed = Object.values(filteredHabits).filter(Boolean).length;
-                const bonus = completed === nextHabits.length ? 2 : 0;
+                const bonus = completed === userHabitCount ? 2 : 0;
                 return [
                   dayKey,
                   {

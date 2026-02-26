@@ -10,6 +10,7 @@ interface UserSwitcherProps {
 const users: Array<{ id: User; label: string }> = [
   { id: "joaquin", label: "🦊 Joaquín" },
   { id: "tomas", label: "🐻 Tomás" },
+  { id: "luciana", label: "🦋 Luciana" },
 ];
 
 export const UserSwitcher: React.FC<UserSwitcherProps> = ({
@@ -20,7 +21,7 @@ export const UserSwitcher: React.FC<UserSwitcherProps> = ({
     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">
       Cambiar jugador
     </p>
-    <div className="grid grid-cols-2 gap-1 rounded-2xl bg-black/5 p-1 dark:bg-white/10">
+    <div className="grid grid-cols-3 gap-1 rounded-2xl bg-black/5 p-1 dark:bg-white/10">
       {users.map((user) => (
         <button
           key={user.id}

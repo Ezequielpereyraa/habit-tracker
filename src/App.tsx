@@ -10,10 +10,11 @@ import { Tabs } from "./components/Tabs";
 import { UserSwitcher } from "./components/UserSwitcher";
 import { getWeekKey } from "./lib/dates";
 
-const userLabels = {
+const userLabels: Record<import("./types/models").User, string> = {
   joaquin: "🦊 Joaquín",
   tomas: "🐻 Tomás",
-} as const;
+  luciana: "🦋 Luciana",
+};
 
 type AppRoute = "home" | "admin";
 

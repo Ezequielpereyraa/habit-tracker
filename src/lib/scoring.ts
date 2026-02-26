@@ -9,9 +9,9 @@ export function calculateDayPoints(dayRecord: UserWeek["days"][string], totalHab
 }
 
 export function calculateWeekWinner(week: WeekState): User | "tie" {
-  const j = week.users["joaquin"].weekPoints;
-  const t = week.users["tomas"].weekPoints;
-  if (j > t) return "joaquin";
-  if (t > j) return "tomas";
+  const entries = Object.entries(week.users) as [User, { weekPoints: number }][];
+  const maxPoints = Math.max(...entries.map(([, u]) => u.weekPoints));
+  const leaders = entries.filter(([, u]) => u.weekPoints === maxPoints);
+  if (leaders.length === 1) return leaders[0][0];
   return "tie";
 }

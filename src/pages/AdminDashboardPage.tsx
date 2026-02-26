@@ -1,5 +1,5 @@
 import React from "react";
-import type { Habit } from "../types/models";
+import type { Habit, User } from "../types/models";
 import { useHabitStore } from "../store/habitStore";
 import { getWeekKey } from "../lib/dates";
 import { ConfirmModal } from "../components/ConfirmModal";
@@ -13,6 +13,13 @@ import {
 interface AdminDashboardPageProps {
   onBack: () => void;
 }
+
+const ALL_USERS: User[] = ["joaquin", "tomas", "luciana"];
+const USER_LABELS: Record<User, string> = {
+  joaquin: "🦊 Joaquín",
+  tomas: "🐻 Tomás",
+  luciana: "🦋 Luciana",
+};
 
 function slugify(value: string): string {
   return value
@@ -99,6 +106,22 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     );
   };
 
+  const updateHabitAssignedUsers = (index: number, user: User, checked: boolean) => {
+    setHabitDrafts((prev) =>
+      prev.map((habit, i) => {
+        if (i !== index) return habit;
+        const current = habit.assignedUsers ?? ALL_USERS;
+        const next = checked
+          ? ([...new Set([...current, user])] as User[])
+          : current.filter((u) => u !== user);
+        return {
+          ...habit,
+          assignedUsers: next.length === ALL_USERS.length ? undefined : next,
+        };
+      }),
+    );
+  };
+
   const addHabitDraft = () => {
     setHabitDrafts((prev) => [
       ...prev,
@@ -128,11 +151,16 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       const uniqueId = ensureUniqueId(fallbackId, usedIds);
       usedIds.add(uniqueId);
 
+      const assignedUsers =
+        habit.assignedUsers && habit.assignedUsers.length < ALL_USERS.length
+          ? habit.assignedUsers
+          : undefined;
       sanitized.push({
         id: uniqueId,
         name,
         emoji: habit.emoji.trim() || "✅",
         guide: habit.guide?.trim() || "",
+        ...(assignedUsers ? { assignedUsers } : {}),
       });
     });
 
@@ -309,6 +337,31 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                   updateHabitField(index, "guide", event.target.value)
                 }
               />
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Para:
+                </span>
+                {ALL_USERS.map((u) => {
+                  const isChecked =
+                    !habit.assignedUsers?.length || habit.assignedUsers.includes(u);
+                  return (
+                    <label
+                      key={u}
+                      className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-700 dark:text-slate-200"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={(event) =>
+                          updateHabitAssignedUsers(index, u, event.target.checked)
+                        }
+                        className="rounded"
+                      />
+                      {USER_LABELS[u]}
+                    </label>
+                  );
+                })}
+              </div>
               <button
                 className="w-fit rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 dark:border-red-400/30 dark:bg-red-500/20 dark:text-red-100"
                 onClick={() => removeHabitDraft(index)}

@@ -28,8 +28,13 @@ export const DailyTrackerPage: React.FC = () => {
   } | null>(null);
   const burstCounterRef = React.useRef(0);
 
-  const completedHabits = habits.filter((h) => !!dayRecord.habits[h.id]);
-  const pendingHabits = habits.filter((h) => !dayRecord.habits[h.id]);
+  const userHabits = selectedUser
+    ? habits.filter(
+        (h) => !h.assignedUsers?.length || h.assignedUsers.includes(selectedUser),
+      )
+    : habits;
+  const completedHabits = userHabits.filter((h) => !!dayRecord.habits[h.id]);
+  const pendingHabits = userHabits.filter((h) => !dayRecord.habits[h.id]);
   const currentHabit = pendingHabits[0] ?? null;
   const allDone = pendingHabits.length === 0;
 
@@ -55,19 +60,19 @@ export const DailyTrackerPage: React.FC = () => {
       <DailyQuestCard
         date={today}
         completed={completedHabits.length}
-        total={habits.length}
+        total={userHabits.length}
         weekPoints={weekPoints}
         weeklyGoal={weeklyGoal}
       />
       <ProgressCard
         completed={completedHabits.length}
-        total={habits.length}
+        total={userHabits.length}
         points={dayRecord.points + dayRecord.bonus}
       />
 
       {/* Progress dots */}
-      {habits.length > 0 && (
-        <QuestProgress total={habits.length} completed={completedHabits.length} />
+      {userHabits.length > 0 && (
+        <QuestProgress total={userHabits.length} completed={completedHabits.length} />
       )}
 
       {/* Completed habits — compact rows */}
@@ -77,7 +82,7 @@ export const DailyTrackerPage: React.FC = () => {
             <CompletedHabitRow
               key={h.id}
               habit={h}
-              index={habits.indexOf(h)}
+              index={userHabits.indexOf(h)}
             />
           ))}
         </AnimatePresence>
@@ -92,7 +97,7 @@ export const DailyTrackerPage: React.FC = () => {
             completed={false}
             onToggle={() => handleToggleHabit(currentHabit.id)}
             disabled={false}
-            index={habits.indexOf(currentHabit)}
+            index={userHabits.indexOf(currentHabit)}
           />
         )}
       </AnimatePresence>
@@ -121,7 +126,7 @@ export const DailyTrackerPage: React.FC = () => {
 
       {/* All done card */}
       <AnimatePresence>
-        {allDone && habits.length > 0 && (
+        {allDone && userHabits.length > 0 && (
           <motion.div
             key="alldone"
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
