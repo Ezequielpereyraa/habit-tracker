@@ -1,9 +1,12 @@
 import React, { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useHabitStore } from "../store/habitStore";
 import { HabitCard } from "../components/HabitCard";
 import { ProgressCard } from "../components/ProgressCard";
 import { Confetti } from "../components/Confetti";
 import { DailyQuestCard } from "../components/DailyQuestCard";
+import { QuestProgress } from "../components/QuestProgress";
+import { CompletedHabitRow } from "../components/CompletedHabitRow";
 import { getDayKey, getWeekKey } from "../lib/dates";
 
 export const DailyTrackerPage: React.FC = () => {
@@ -25,13 +28,16 @@ export const DailyTrackerPage: React.FC = () => {
   } | null>(null);
   const burstCounterRef = React.useRef(0);
 
-  const completed = Object.values(dayRecord.habits).filter(Boolean).length;
+  const completedHabits = habits.filter((h) => !!dayRecord.habits[h.id]);
+  const pendingHabits = habits.filter((h) => !dayRecord.habits[h.id]);
+  const currentHabit = pendingHabits[0] ?? null;
+  const allDone = pendingHabits.length === 0;
 
   const handleToggleHabit = (habitId: string) => {
     if (!selectedUser) return;
 
     const isCurrentlyCompleted = Boolean(dayRecord.habits[habitId]);
-    const isFinishingDay = !isCurrentlyCompleted && completed + 1 === habits.length;
+    const isFinishingDay = !isCurrentlyCompleted && pendingHabits.length === 1;
 
     completeHabit(selectedUser, today, habitId);
 
@@ -48,27 +54,89 @@ export const DailyTrackerPage: React.FC = () => {
     <div className="space-y-4 pb-1">
       <DailyQuestCard
         date={today}
-        completed={completed}
+        completed={completedHabits.length}
         total={habits.length}
         weekPoints={weekPoints}
         weeklyGoal={weeklyGoal}
       />
       <ProgressCard
-        completed={completed}
+        completed={completedHabits.length}
         total={habits.length}
         points={dayRecord.points + dayRecord.bonus}
       />
-      <div className="space-y-3">
-        {habits.map((h) => (
-          <HabitCard
-            key={h.id}
-            habit={h}
-            completed={!!dayRecord.habits[h.id]}
-            onToggle={() => handleToggleHabit(h.id)}
-            disabled={false}
-          />
-        ))}
+
+      {/* Progress dots */}
+      {habits.length > 0 && (
+        <QuestProgress total={habits.length} completed={completedHabits.length} />
+      )}
+
+      {/* Completed habits — compact rows */}
+      <div className="space-y-2">
+        <AnimatePresence>
+          {completedHabits.map((h) => (
+            <CompletedHabitRow
+              key={h.id}
+              habit={h}
+              index={habits.indexOf(h)}
+            />
+          ))}
+        </AnimatePresence>
       </div>
+
+      {/* Current habit — featured card */}
+      <AnimatePresence mode="wait">
+        {currentHabit && (
+          <HabitCard
+            key={currentHabit.id}
+            habit={currentHabit}
+            completed={false}
+            onToggle={() => handleToggleHabit(currentHabit.id)}
+            disabled={false}
+            index={habits.indexOf(currentHabit)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Mystery teaser */}
+      <AnimatePresence>
+        {pendingHabits.length > 1 && (
+          <motion.div
+            key="teaser"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.3 }}
+            className="flex items-center gap-3 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800/50"
+          >
+            <span className="text-xl">🔒</span>
+            <div>
+              <p className="text-sm font-semibold text-slate-400 dark:text-slate-500">
+                Siguiente misión...
+              </p>
+              <p className="text-xs text-slate-300 dark:text-slate-600">???</p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* All done card */}
+      <AnimatePresence>
+        {allDone && habits.length > 0 && (
+          <motion.div
+            key="alldone"
+            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ type: "spring", stiffness: 300, damping: 24 }}
+            className="rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 p-5 text-center text-white shadow-lg"
+          >
+            <p className="text-3xl">🎉</p>
+            <p className="mt-1 text-lg font-bold">¡Todo listo!</p>
+            <p className="text-sm opacity-90">
+              Completaste todas las misiones de hoy
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <Confetti
         burstKey={confettiState?.burstKey ?? 0}
