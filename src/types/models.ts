@@ -17,6 +17,7 @@ export interface WeeklyGoal {
 
 export interface DayRecord {
   habits: Record<string, boolean>;
+  failedHabits: Record<string, boolean>;
   points: number;
   bonus: number;
 }

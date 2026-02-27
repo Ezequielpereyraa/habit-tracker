@@ -69,20 +69,20 @@ export const App: React.FC = () => {
     );
   }
 
+  if (!selectedUser) {
+    return (
+      <AppShell className="flex h-full flex-col justify-center sm:max-w-xl">
+        <UserSelectPage />
+      </AppShell>
+    );
+  }
+
   if (route === "admin") {
     return (
       <AppShell className="flex h-full min-h-0 flex-col">
         <section className="min-h-0 flex-1 overflow-y-auto pr-1">
           <AdminDashboardPage onBack={() => navigateTo("/")} />
         </section>
-      </AppShell>
-    );
-  }
-
-  if (!selectedUser) {
-    return (
-      <AppShell className="flex h-full flex-col justify-center sm:max-w-xl">
-        <UserSelectPage />
       </AppShell>
     );
   }

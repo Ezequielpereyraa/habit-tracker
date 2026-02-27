@@ -1,7 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import type { Habit } from "../types/models";
-import { CARD_THEMES } from "./HabitCard";
+import { CARD_THEMES } from "./card-theme";
 
 interface Props {
   habit: Habit;
